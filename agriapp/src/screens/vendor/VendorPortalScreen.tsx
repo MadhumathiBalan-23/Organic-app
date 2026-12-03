@@ -97,6 +97,7 @@ export const VendorPortalScreen: React.FC<VendorScreensProps> = ({
         .then((json) => {
           if (isMounted && json.success && json.data) {
             setVendorProfile({
+              id: json.data.id,
               farmName: json.data.businessName || 'Organic Farm',
               farmLocation: json.data.address || 'Tamil Nadu',
               cropCategories: 'Fresh Organic Produce & Dairy',
@@ -206,51 +207,59 @@ export const VendorPortalScreen: React.FC<VendorScreensProps> = ({
 
   // Crop stock adjust
   const handleStockAdjust = async (id: string, delta: number) => {
-    let updatedStock = 0;
+    const target = productList.find((item) => item.id === id);
+    if (!target) return;
+    const prevStock = target.stock;
+    const updatedStock = Math.max(0, prevStock + delta);
+
     setProductList((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          updatedStock = Math.max(0, item.stock + delta);
-          return { ...item, stock: updatedStock };
-        }
-        return item;
-      })
+      prev.map((item) => (item.id === id ? { ...item, stock: updatedStock } : item))
     );
     try {
-      await fetch(`${API_ENDPOINTS.products}/${id}`, {
+      const res = await fetch(`${API_ENDPOINTS.products}/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stock: updatedStock }),
       });
-    } catch {}
-    triggerRefresh();
+      if (!res.ok) throw new Error('Failed to update stock');
+      triggerRefresh();
+    } catch {
+      setProductList((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, stock: prevStock } : item))
+      );
+      showToast('Failed to update stock on server.');
+    }
   };
 
   // Toggle crop stock status
   const handleToggleStockStatus = async (id: string) => {
-    let newStock = 0;
+    const target = productList.find((item) => item.id === id);
+    if (!target) return;
+    const prevStock = target.stock;
+    const newStock = prevStock > 0 ? 0 : 30;
+
     setProductList((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          newStock = item.stock > 0 ? 0 : 30;
-          showToast(
-            newStock > 0
-              ? `Crop marked Active (${newStock} ${item.unit}s)`
-              : 'Crop marked Out of Stock'
-          );
-          return { ...item, stock: newStock };
-        }
-        return item;
-      })
+      prev.map((item) => (item.id === id ? { ...item, stock: newStock } : item))
     );
     try {
-      await fetch(`${API_ENDPOINTS.products}/${id}`, {
+      const res = await fetch(`${API_ENDPOINTS.products}/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stock: newStock }),
       });
-    } catch {}
-    triggerRefresh();
+      if (!res.ok) throw new Error('Failed to update stock status');
+      showToast(
+        newStock > 0
+          ? `Crop marked Active (${newStock} ${target.unit}s)`
+          : 'Crop marked Out of Stock'
+      );
+      triggerRefresh();
+    } catch {
+      setProductList((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, stock: prevStock } : item))
+      );
+      showToast('Failed to update crop status.');
+    }
   };
 
   // Vendor attempt to delete: Only permitted with Admin Permission

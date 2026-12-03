@@ -50,6 +50,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
     { key: 'brands', label: 'Brands', icon: <Sprout size={16} /> },
     { key: 'customers', label: 'Customers', badge: 'VIP', icon: <Users size={16} /> },
     { key: 'orders', label: 'Orders', badge: 'Live', icon: <Package size={16} /> },
+    { key: 'notifications', label: 'Communication Hub', badge: 'WHATSAPP', icon: <MessageSquare size={16} /> },
     { key: 'logs', label: 'System Logs', icon: <FileText size={16} /> },
     { key: 'DEVICES', label: 'Trusted Devices', icon: <Smartphone size={16} /> },
     { key: 'CUSTOMER_SWITCH', label: 'View Customer Market', badge: 'STORE', icon: <Home size={16} /> },
@@ -76,8 +77,10 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
       { key: 'DEVICES', label: 'Trusted Devices', icon: <Smartphone size={16} /> },
     ];
 
-    // Admin Console & CMS direct switch inside the app
-    menus.push({ key: 'ADMIN_SWITCH', label: 'Admin Console & CMS', badge: 'ADMIN', icon: <MonitorCog size={16} /> });
+    // Admin Console & CMS direct switch inside the app (only for admin users)
+    if (isAdminUser) {
+      menus.push({ key: 'ADMIN_SWITCH', label: 'Admin Console & CMS', badge: 'ADMIN', icon: <MonitorCog size={16} /> });
+    }
 
     // Only approved vendors get the vendor switch drawer option
     if (isApprovedVendor) {

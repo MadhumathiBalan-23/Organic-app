@@ -33,7 +33,7 @@ export interface ProfileScreenProps {
   profileName: string;
   profileEmail: string;
   profileLocation: string;
-  profileStats: { orders: number; subs: number };
+  profileStats: { orders: number; subs: number; points?: number };
   isApprovedVendor: boolean;
   vendorApplicationStatus: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
   cartCount: number;
@@ -171,12 +171,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </TouchableOpacity>
 
         <View className="flex-1 bg-white py-3 px-2 rounded-2xl border border-slate-200/80 items-center shadow-xs">
-          <Text className="text-lg font-bold text-amber-600">280</Text>
+          <Text className="text-lg font-bold text-amber-600">{profileStats.points || 0}</Text>
           <View className="flex-row items-center gap-1 mt-0.5">
             <Star size={12} color="#D97706" />
             <Text className="font-bold text-slate-700" style={{ fontSize: 11 }}>Eco Points</Text>
           </View>
-          <Text className="text-slate-400 mt-0.5" style={{ fontSize: 10 }}>Save ₹280</Text>
+          <Text className="text-slate-400 mt-0.5" style={{ fontSize: 10 }}>Save ₹{profileStats.points || 0}</Text>
         </View>
       </View>
 
@@ -386,6 +386,62 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </View>
 
       {/* ── 6. Grouped Menus: Quality & Trust ── */}
+      <View className="bg-white rounded-2xl p-4 border border-slate-200/80 mb-3.5 shadow-xs">
+        <Text className="text-slate-400 font-bold tracking-wider mb-2" style={{ fontSize: 11 }}>
+          WHATSAPP & NOTIFICATION PREFERENCES
+        </Text>
+
+        <View className="flex-row items-center py-2.5">
+          <View className="w-9 h-9 rounded-xl bg-emerald-50 items-center justify-center mr-3 border border-emerald-100/70">
+            <MessageSquare size={17} color="#047857" />
+          </View>
+          <View className="flex-1 mr-2">
+            <Text className="text-sm font-semibold text-slate-800">WhatsApp Order Alerts</Text>
+            <Text className="text-slate-500 mt-0.5" style={{ fontSize: 11 }}>
+              Order confirmation, delays & delivery OTPs
+            </Text>
+          </View>
+          <View className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <Text className="font-bold text-emerald-700" style={{ fontSize: 10 }}>ENABLED</Text>
+          </View>
+        </View>
+
+        <View className="h-px bg-slate-100 my-1" />
+
+        <View className="flex-row items-center py-2.5">
+          <View className="w-9 h-9 rounded-xl bg-emerald-50 items-center justify-center mr-3 border border-emerald-100/70">
+            <ShieldCheck size={17} color="#047857" />
+          </View>
+          <View className="flex-1 mr-2">
+            <Text className="text-sm font-semibold text-slate-800">WhatsApp Promotional Offers</Text>
+            <Text className="text-slate-500 mt-0.5" style={{ fontSize: 11 }}>
+              Discounts, fresh harvest drops & renewals
+            </Text>
+          </View>
+          <View className="bg-slate-100 px-2 py-0.5 rounded-full">
+            <Text className="font-bold text-slate-600" style={{ fontSize: 10 }}>OPT-IN ONLY</Text>
+          </View>
+        </View>
+
+        <View className="h-px bg-slate-100 my-1" />
+
+        <View className="flex-row items-center py-2.5">
+          <View className="w-9 h-9 rounded-xl bg-emerald-50 items-center justify-center mr-3 border border-emerald-100/70">
+            <Phone size={17} color="#047857" />
+          </View>
+          <View className="flex-1 mr-2">
+            <Text className="text-sm font-semibold text-slate-800">SMS & Voice Delay Alerts</Text>
+            <Text className="text-slate-500 mt-0.5" style={{ fontSize: 11 }}>
+              Automated morning delay calls & SMS fallback
+            </Text>
+          </View>
+          <View className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <Text className="font-bold text-emerald-700" style={{ fontSize: 10 }}>ACTIVE</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* ── 7. Grouped Menus: Quality & Trust ── */}
       <View className="bg-white rounded-2xl p-4 border border-slate-200/80 mb-3.5 shadow-xs">
         <Text className="text-slate-400 font-bold tracking-wider mb-2" style={{ fontSize: 11 }}>
           QUALITY & PREFERENCES

@@ -191,7 +191,7 @@ export const AddCropModal: React.FC<AddCropModalProps> = ({
     };
 
     try {
-      await fetch(API_ENDPOINTS.products, {
+      const res = await fetch(API_ENDPOINTS.products, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -208,8 +208,16 @@ export const AddCropModal: React.FC<AddCropModalProps> = ({
           organicCertified: true,
         }),
       });
-    } catch {
-      // Offline fallback
+      const data = await res.json().catch(() => null);
+      if (!res.ok || (data && data.success === false)) {
+        setModalError(data?.message || 'Failed to publish crop. Please try again.');
+        setIsPublishing(false);
+        return;
+      }
+    } catch (err: any) {
+      setModalError(err?.message || 'Network error while publishing crop.');
+      setIsPublishing(false);
+      return;
     }
 
     setIsPublishing(false);

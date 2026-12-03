@@ -17,6 +17,7 @@ import {
   Users,
   ShoppingCart,
   FileText,
+  MessageSquare,
 } from 'lucide-react-native';
 import { theme } from '../../theme';
 
@@ -51,6 +52,7 @@ export const ADMIN_TABS = [
   { key: 'customers', label: 'Customers', Icon: Users },
   { key: 'orders', label: 'Orders', Icon: ShoppingCart },
   { key: 'logs', label: 'Logs', Icon: FileText },
+  { key: 'notifications', label: 'Communication Hub', Icon: MessageSquare },
 ] as const;
 
 export type AdminTabKey = typeof ADMIN_TABS[number]['key'];

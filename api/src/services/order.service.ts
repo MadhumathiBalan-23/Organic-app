@@ -1,4 +1,6 @@
 import { prisma } from '../config/db';
+import { NotificationService } from '../modules/notifications/notification.service';
+import { DeliveryNotificationService } from '../modules/delivery/delivery.notification';
 
 // Fallback in-memory cache to guarantee zero downtime
 const ordersCache = new Map<string, any>();
@@ -333,6 +335,38 @@ export class OrderService {
       });
     } catch {}
 
+    // 8. Trigger Real-Time WhatsApp Notifications (ORDER_CONFIRMED & PAYMENT_SUCCESS)
+    for (const o of createdOrders) {
+      try {
+        await NotificationService.publishEvent({
+          eventType: 'ORDER_CONFIRMED',
+          orderId: o.id,
+          orderNumber: o.id,
+          customerId: o.userId || userId,
+          customerPhone: o.customerPhone || customerPhone,
+          customerName: o.customerName || customerName,
+          amount: o.totalAmount,
+          deliveryTime: o.deliverySlot || deliverySlot || '07:00 AM',
+          idempotencyKey: `${o.id}_CONFIRMED`
+        });
+
+        if (paymentStatus === 'SUCCESS') {
+          await NotificationService.publishEvent({
+            eventType: 'PAYMENT_SUCCESS',
+            orderId: o.id,
+            orderNumber: o.id,
+            customerId: o.userId || userId,
+            customerPhone: o.customerPhone || customerPhone,
+            customerName: o.customerName || customerName,
+            amount: o.totalAmount,
+            idempotencyKey: `${o.id}_PAYMENT_SUCCESS`
+          });
+        }
+      } catch (notifErr: any) {
+        console.warn('[Order WhatsApp Trigger Error]:', notifErr.message);
+      }
+    }
+
     const primaryOrder = createdOrders[0] || {};
     return {
       ...primaryOrder,
@@ -386,9 +420,43 @@ export class OrderService {
           items: { include: { product: true } }
         }
       });
+
+      // Trigger delivery status change notification
+      if (newStatus) {
+        DeliveryNotificationService.onOrderStatusChanged({
+          orderId: id,
+          newStatus,
+          customerPhone: updated.customerPhone,
+          customerName: updated.customerName,
+          deliveryTime: updated.deliverySlot || undefined,
+          amount: updated.totalAmount
+        }).catch(err => console.warn('[Delivery Notification Error]:', err.message));
+      }
+
+      // Trigger delivery rescheduled notification if ETA changed
+      if (estimatedPrepTime || data.newDeliveryTime) {
+        DeliveryNotificationService.onDeliveryRescheduled({
+          orderId: id,
+          newDeliveryTime: data.newDeliveryTime || estimatedPrepTime,
+          customerPhone: updated.customerPhone,
+          customerName: updated.customerName
+        }).catch(err => console.warn('[Reschedule Notification Error]:', err.message));
+      }
+
       return updated;
     } catch {
-      return ordersCache.get(id) || { id, deliveryStatus: newStatus };
+      const fallback = ordersCache.get(id) || { id, deliveryStatus: newStatus };
+      if (newStatus && fallback) {
+        DeliveryNotificationService.onOrderStatusChanged({
+          orderId: id,
+          newStatus,
+          customerPhone: fallback.customerPhone,
+          customerName: fallback.customerName,
+          deliveryTime: fallback.deliverySlot || undefined,
+          amount: fallback.totalAmount
+        }).catch(err => console.warn('[Fallback Delivery Notification Error]:', err.message));
+      }
+      return fallback;
     }
   }
 

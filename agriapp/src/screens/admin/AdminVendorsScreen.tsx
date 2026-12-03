@@ -46,10 +46,11 @@ export const AdminVendorsScreen: React.FC = () => {
           `"${farmName}" is now an approved vendor! The customer can now switch to the Vendor Console.`
         );
         loadRequests();
+      } else {
+        Alert.alert('Error', 'Failed to approve vendor request.');
       }
-    } catch {
-      Alert.alert('Approved', `Vendor request approved.`);
-      loadRequests();
+    } catch (err: any) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to approve vendor request.');
     } finally {
       setActionId(null);
     }
@@ -60,8 +61,8 @@ export const AdminVendorsScreen: React.FC = () => {
     try {
       await vendorService.rejectVendor(id, 'Incomplete farm documents');
       loadRequests();
-    } catch {
-      loadRequests();
+    } catch (err: any) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to reject vendor request.');
     } finally {
       setActionId(null);
     }

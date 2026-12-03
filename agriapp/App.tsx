@@ -428,11 +428,14 @@ export default function App() {
     }
 
     setIsSendingOtp(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(API_ENDPOINTS.sendOtp, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phoneNumber: cleanPhone, role: 'customer' })
+        body: JSON.stringify({ phoneNumber: cleanPhone, role: 'customer' }),
+        signal: controller.signal,
       });
       const data = await res.json();
       const otpCode = data.otp || '1234';
@@ -440,11 +443,12 @@ export default function App() {
       setReceivedOtp(otpCode);
       setResendCooldown(0);
     } catch {
-      // Offline fallback
+      // Offline / timeout fallback
       setGeneratedOtp('1234');
       setReceivedOtp('1234');
       setResendCooldown(0);
     } finally {
+      clearTimeout(timeoutId);
       setIsSendingOtp(false);
       setAuthStep('OTP');
       setOtp(''); // Empty so user types the shown OTP manually
@@ -522,6 +526,8 @@ export default function App() {
     }
 
     setIsVerifying(true);
+    const verifyController = new AbortController();
+    const verifyTimeoutId = setTimeout(() => verifyController.abort(), 8000);
     try {
       const res = await fetch(API_ENDPOINTS.verifyOtp, {
         method: 'POST',
@@ -536,7 +542,8 @@ export default function App() {
             deviceModel: 'Android Mobile Client',
             platform: 'android'
           }
-        })
+        }),
+        signal: verifyController.signal,
       });
       const data = await res.json();
 
@@ -611,6 +618,7 @@ export default function App() {
       }
       setAuthError('Verification failed. Please check network connection.');
     } finally {
+      clearTimeout(verifyTimeoutId);
       setIsVerifying(false);
     }
   };

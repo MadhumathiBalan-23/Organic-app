@@ -3,9 +3,6 @@ import { AuthService } from '../services/auth.service';
 import { AuthenticatedRequest } from '../types';
 
 export class AuthController {
-  /**
-   * Send OTP (60s timer, role-aware, rate-limited)
-   */
   public static async sendOtp(req: Request, res: Response) {
     try {
       const { phoneNumber, role } = req.body;
@@ -32,9 +29,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Verify OTP & Register Device (supports trustDevice)
-   */
   public static async verifyOtp(req: Request, res: Response) {
     try {
       const { phoneNumber, otp, deviceInfo, trustDevice, role } = req.body;
@@ -44,7 +38,7 @@ export class AuthController {
         phoneNumber,
         otp,
         deviceInfo,
-        trustDevice: trustDevice !== false, // default to true if opted in
+        trustDevice: trustDevice !== false,
         role: role || 'customer',
         ipAddress: ip
       });
@@ -61,9 +55,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Refresh Token (Device-bound, rotated)
-   */
   public static async refreshToken(req: Request, res: Response) {
     try {
       const { refreshToken, deviceId, role } = req.body;
@@ -86,9 +77,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Get Current Authenticated User / Session
-   */
   public static async getMe(req: AuthenticatedRequest, res: Response) {
     try {
       if (!req.user) {
@@ -103,9 +91,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Logout current session/device
-   */
   public static async logout(req: AuthenticatedRequest, res: Response) {
     try {
       const userId = req.user?.id || req.body.userId;
@@ -120,9 +105,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Logout all devices
-   */
   public static async logoutAll(req: AuthenticatedRequest, res: Response) {
     try {
       const userId = req.user?.id || req.body.userId;
@@ -136,9 +118,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Device Management Handlers
-   */
   public static async registerDevice(req: AuthenticatedRequest, res: Response) {
     try {
       const userId = req.user?.id || req.body.userId;
@@ -185,8 +164,6 @@ export class AuthController {
     }
   }
 
-  // ── Role-Specific Shortcuts ──
-
   public static async customerLogin(req: Request, res: Response) {
     req.body.role = 'customer';
     return AuthController.verifyOtp(req, res);
@@ -217,9 +194,6 @@ export class AuthController {
     return AuthController.refreshToken(req, res);
   }
 
-  /**
-   * Vendor Token - Check if phone is an approved vendor and issue token
-   */
   public static async vendorToken(req: Request, res: Response) {
     try {
       const { phoneNumber } = req.body;

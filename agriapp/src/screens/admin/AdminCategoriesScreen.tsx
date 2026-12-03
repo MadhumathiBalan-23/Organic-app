@@ -157,19 +157,18 @@ export const AdminCategoriesScreen: React.FC = () => {
       isActive: form.isActive !== undefined ? form.isActive : true,
     };
     try {
-      if (editId) {
-        await fetch(`${API_ENDPOINTS.categories}/${editId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      } else {
-        await fetch(API_ENDPOINTS.categories, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
+      const res = editId
+        ? await fetch(`${API_ENDPOINTS.categories}/${editId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        : await fetch(API_ENDPOINTS.categories, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+      if (!res.ok) throw new Error('Failed to save category');
       setModal(null);
       loadCategories();
     } catch {
@@ -185,9 +184,12 @@ export const AdminCategoriesScreen: React.FC = () => {
         style: 'destructive',
         onPress: async () => {
           try {
-            await fetch(`${API_ENDPOINTS.categories}/${id}`, { method: 'DELETE' });
-          } catch {}
-          loadCategories();
+            const res = await fetch(`${API_ENDPOINTS.categories}/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error('Failed to delete category');
+            loadCategories();
+          } catch {
+            Alert.alert('Error', 'Failed to delete category.');
+          }
         },
       },
     ]);

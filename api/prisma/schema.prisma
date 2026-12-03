@@ -120,6 +120,7 @@ model User {
   refreshTokens RefreshToken[]
   loginHistories LoginHistory[]
   notifications  Notification[]
+  notificationPreferences CustomerNotificationPreferences?
 }
 
 model Brand {
@@ -424,6 +425,134 @@ model VoiceCallLog {
 
   @@index([customerPhone])
   @@index([callStatus])
+}
+
+model CustomerNotificationPreferences {
+  id                   String   @id @default(uuid())
+  customerId           String   @unique
+  user                 User?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  whatsAppEnabled      Boolean  @default(true)
+  smsEnabled           Boolean  @default(true)
+  pushEnabled          Boolean  @default(true)
+  transactionalConsent Boolean  @default(true)
+  marketingConsent     Boolean  @default(false)
+  consentSource        String?  @default("APP_REGISTRATION")
+  updatedAt            DateTime @updatedAt @default(now())
+  createdAt            DateTime @default(now())
+
+  @@index([customerId])
+}
+
+model NotificationTemplates {
+  id               String   @id @default(uuid())
+  templateName     String   @unique
+  eventType        String   // ORDER_CONFIRMED, DELIVERY_DELAYED, etc.
+  channel          String   @default("WHATSAPP") // WHATSAPP, SMS, PUSH
+  twilioContentSid String?
+  templateContent  String
+  language         String   @default("en")
+  category         String   @default("UTILITY") // UTILITY, MARKETING
+  approvalStatus   String   @default("APPROVED") // APPROVED, PENDING, REJECTED
+  variables        String   @default("[]") // JSON string of variable names e.g. ["customer_name", "order_number"]
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt @default(now())
+
+  @@index([eventType])
+  @@index([channel])
+}
+
+model NotificationEvents {
+  id             String   @id @default(uuid())
+  eventType      String   // ORDER_CONFIRMED, DELIVERY_DELAYED, etc.
+  customerId     String?
+  orderId        String?
+  eventData      String   // JSON string of event payload
+  idempotencyKey String?  @unique
+  status         String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  createdAt      DateTime @default(now())
+
+  @@index([eventType])
+  @@index([customerId])
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model NotificationQueue {
+  id           String    @id @default(uuid())
+  eventId      String
+  status       String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED, RETRYING
+  retryCount   Int       @default(0)
+  maxRetries   Int       @default(3)
+  scheduledAt  DateTime  @default(now())
+  processedAt  DateTime?
+  errorMessage String?
+  createdAt    DateTime  @default(now())
+
+  @@index([eventId])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+model NotificationHistory {
+  id                String                     @id @default(uuid())
+  customerId        String?
+  orderId           String?
+  eventType         String
+  channel           String                     @default("WHATSAPP")
+  recipient         String                     // E.164 phone number
+  providerMessageId String?                    @unique // Twilio Message SID
+  messageContent    String
+  status            String                     @default("QUEUED") // QUEUED, ACCEPTED, SENDING, SENT, DELIVERED, READ, FAILED, UNDELIVERED
+  errorMessage      String?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  readAt            DateTime?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt @default(now())
+  deliveryLogs      NotificationDeliveryLogs[]
+
+  @@index([customerId])
+  @@index([orderId])
+  @@index([eventType])
+  @@index([recipient])
+  @@index([providerMessageId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model NotificationDeliveryLogs {
+  id               String              @id @default(uuid())
+  notificationId   String
+  notification     NotificationHistory @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  providerStatus   String
+  errorCode        String?
+  providerResponse String?             // JSON string of raw webhook or provider response
+  createdAt        DateTime            @default(now())
+
+  @@index([notificationId])
+  @@index([providerStatus])
+  @@index([createdAt])
+}
+
+model NotificationCampaign {
+  id              String    @id @default(uuid())
+  title           String
+  description     String?
+  templateId      String?
+  targetSegment   String    @default("ALL_OPTED_IN") // ALL_OPTED_IN, VIP, MILK_SUBSCRIBERS
+  status          String    @default("DRAFT") // DRAFT, SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
+  totalRecipients Int       @default(0)
+  sentCount       Int       @default(0)
+  deliveredCount  Int       @default(0)
+  failedCount     Int       @default(0)
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt @default(now())
+
+  @@index([status])
 }
 
 

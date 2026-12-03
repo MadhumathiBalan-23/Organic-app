@@ -45,9 +45,8 @@ export const DeliverySettingsModal: React.FC<DeliverySettingsModalProps> = ({
       });
       showToast('Delivery radius & per-km charges saved successfully!');
       onClose();
-    } catch {
-      showToast('Delivery settings saved locally.');
-      onClose();
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to save delivery settings. Please try again.');
     } finally {
       setIsSavingSettings(false);
     }

@@ -412,7 +412,10 @@ export const CustomerPortalScreen: React.FC<CustomerScreensProps> = ({
         setCustomerScreen('ALL_PRODUCTS');
       }
     } else if (banner.targetType === 'CATEGORY' && banner.targetId) {
-      setActiveCategory(banner.targetId);
+      const matchedCat = categoriesList.find(
+        c => c.id === banner.targetId || c.name?.toLowerCase() === banner.targetId?.toLowerCase()
+      );
+      handleOpenCategory(banner.targetId, matchedCat?.name || banner.title || banner.targetId);
     } else if (banner.targetType === 'PRODUCT' && banner.targetId) {
       const found = productsList.find(
         p => p.id === banner.targetId || p.name.toLowerCase() === banner.targetId?.toLowerCase()

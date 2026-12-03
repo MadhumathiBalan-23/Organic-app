@@ -116,12 +116,17 @@ export const vendorService = {
   },
 
   // Calculate distance-based delivery fee
-  calculateDeliveryCharge: async (distanceKm: number): Promise<{ success: boolean; charge: number }> => {
+  calculateDeliveryCharge: async (params: {
+    customerLat: number;
+    customerLng: number;
+    vendorPhone?: string;
+    orderSubtotal?: number;
+  }): Promise<{ success: boolean; charge: number }> => {
     try {
-      const res = await axios.post(API_ENDPOINTS.calculateDeliveryCharge, { distanceKm }, { timeout: 10000 });
+      const res = await axios.post(API_ENDPOINTS.calculateDeliveryCharge, params, { timeout: 10000 });
       return res.data;
     } catch {
-      return { success: true, charge: 20 };
+      return { success: false, charge: 0 };
     }
   },
 

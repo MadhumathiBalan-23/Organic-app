@@ -1,5 +1,4 @@
-// Banner API Service
-import { API_ENDPOINTS, extractDataList, getApiBase } from './api.client';
+﻿import { API_ENDPOINTS, extractDataList, getApiBase } from './api.client';
 import axios from 'axios';
 
 export interface BannerItem {

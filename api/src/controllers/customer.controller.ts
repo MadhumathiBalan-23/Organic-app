@@ -331,12 +331,16 @@ export class CustomerController {
         where.rating = { gte: parseFloat(String(rating)) };
       }
 
+      const andConditions: any[] = [];
+
       // 5. Discount Filter
       if (discount === 'true' || discount === 'discounted') {
-        where.OR = [
-          { discountBadge: { not: null } },
-          { originalPrice: { gt: prisma.product.fields?.price || 0 } },
-        ];
+        andConditions.push({
+          OR: [
+            { discountBadge: { not: null } },
+            { originalPrice: { gt: prisma.product.fields?.price || 0 } },
+          ],
+        });
       }
 
       // 6. Availability Filter (default to in_stock unless explicitly asked for 'all' or 'out_of_stock')
@@ -359,12 +363,18 @@ export class CustomerController {
       // 8. Dynamic Search (Product Name, Brand, Description, or Vendor Business Name)
       if (search && String(search).trim()) {
         const q = String(search).trim();
-        where.OR = [
-          { name: { contains: q, mode: 'insensitive' } },
-          { description: { contains: q, mode: 'insensitive' } },
-          { brand: { contains: q, mode: 'insensitive' } },
-          { vendor: { businessName: { contains: q, mode: 'insensitive' } } },
-        ];
+        andConditions.push({
+          OR: [
+            { name: { contains: q, mode: 'insensitive' } },
+            { description: { contains: q, mode: 'insensitive' } },
+            { brand: { contains: q, mode: 'insensitive' } },
+            { vendor: { businessName: { contains: q, mode: 'insensitive' } } },
+          ],
+        });
+      }
+
+      if (andConditions.length > 0) {
+        where.AND = andConditions;
       }
 
       // 9. Sorting

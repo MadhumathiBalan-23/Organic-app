@@ -11,6 +11,7 @@ import { AdminBrandsScreen } from './AdminBrandsScreen';
 import { AdminCustomersScreen } from './AdminCustomersScreen';
 import { AdminOrdersScreen } from './AdminOrdersScreen';
 import { AdminLogsScreen } from './AdminLogsScreen';
+import { AdminNotificationsScreen } from './AdminNotificationsScreen';
 
 export const AdminPortalScreen: React.FC<AdminPortalScreensProps> = ({
   activeTab: propActiveTab,
@@ -44,6 +45,8 @@ export const AdminPortalScreen: React.FC<AdminPortalScreensProps> = ({
         return <AdminOrdersScreen />;
       case 'logs':
         return <AdminLogsScreen />;
+      case 'notifications':
+        return <AdminNotificationsScreen />;
       default:
         return <AdminDashboardScreen onNavigateTab={handleTabChange} />;
     }

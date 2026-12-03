@@ -163,8 +163,8 @@ export const AdminProductsScreen: React.FC = () => {
       return;
     }
     setIsSaving(true);
-    if (editId) {
-      try {
+    try {
+      if (editId) {
         await productService.updateProduct(editId, {
           name: form.name,
           mrp: form.mrp ? parseFloat(form.mrp) : undefined,
@@ -178,9 +178,7 @@ export const AdminProductsScreen: React.FC = () => {
           unit: form.unit,
           imageUrl: form.imageUrl,
         });
-      } catch {}
-    } else {
-      try {
+      } else {
         await productService.createProduct({
           name: form.name,
           category: form.category,
@@ -198,11 +196,14 @@ export const AdminProductsScreen: React.FC = () => {
             ORGANIC_PRODUCT_PRESETS[0]?.url ||
             'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=600',
         });
-      } catch {}
+      }
+      setModal(null);
+      loadProducts();
+    } catch (err: any) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to save product.');
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
-    setModal(null);
-    loadProducts();
   };
 
   const handleDelete = (id: string) => {
@@ -214,8 +215,10 @@ export const AdminProductsScreen: React.FC = () => {
         onPress: async () => {
           try {
             await productService.deleteProduct(id);
-          } catch {}
-          loadProducts();
+            loadProducts();
+          } catch (err: any) {
+            Alert.alert('Error', err?.response?.data?.message || 'Failed to delete product.');
+          }
         },
       },
     ]);

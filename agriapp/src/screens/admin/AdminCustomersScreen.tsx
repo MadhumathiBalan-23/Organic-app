@@ -38,10 +38,12 @@ export const AdminCustomersScreen: React.FC = () => {
         ]);
         const cData = await cRes.json();
         const oData = await oRes.json();
+        const ordersList = Array.isArray(oData) ? oData : Array.isArray(oData?.data) ? oData.data : [];
+        const customersList = Array.isArray(cData) ? cData : Array.isArray(cData?.data) ? cData.data : [];
 
-        if (Array.isArray(oData)) {
+        if (ordersList.length > 0) {
           setAllOrders(
-            oData.map((o: any) => ({
+            ordersList.map((o: any) => ({
               id: String(o.id),
               customerId: String(o.customerId || o.customer?.id || ''),
               customerName: o.customer?.name || o.customerName || 'Customer',
@@ -63,9 +65,9 @@ export const AdminCustomersScreen: React.FC = () => {
           );
         }
 
-        if (Array.isArray(cData)) {
+        if (customersList.length > 0) {
           setCustomers(
-            cData.map((c: any) => ({
+            customersList.map((c: any) => ({
               id: String(c.id),
               name: c.name || 'Customer',
               phone: c.phone || '+91 98765 43210',

@@ -213,6 +213,22 @@ export const API_ENDPOINTS = {
   removeFromCart: (productId: string, phone: string) => `${getApiBase()}/cart/${productId}?phoneNumber=${String(phone || '').replace(/[^0-9]/g, '')}`,
   clearCart: (phone: string) => `${getApiBase()}/cart/clear?phoneNumber=${String(phone || '').replace(/[^0-9]/g, '')}`,
   get syncCart() { return `${getApiBase()}/cart/sync`; },
+
+  // Notification & WhatsApp Management
+  get notificationStats() { return `${getApiBase()}/notifications/stats`; },
+  get notificationHistory() { return `${getApiBase()}/notifications/history`; },
+  notificationCustomerHistory: (customerId: string) => `${getApiBase()}/notifications/history/${customerId}`,
+  get notificationTemplates() { return `${getApiBase()}/notifications/templates`; },
+  notificationTemplateById: (id: string) => `${getApiBase()}/notifications/templates/${id}`,
+  notificationPreferences: (customerId: string) => `${getApiBase()}/notifications/preferences/${customerId}`,
+  notificationRetry: (id: string) => `${getApiBase()}/notifications/retry/${id}`,
+  get notificationSend() { return `${getApiBase()}/notifications/send`; },
+  get campaigns() { return `${getApiBase()}/campaigns`; },
+  campaignById: (id: string) => `${getApiBase()}/campaigns/${id}`,
+  campaignSchedule: (id: string) => `${getApiBase()}/campaigns/${id}/schedule`,
+  campaignSend: (id: string) => `${getApiBase()}/campaigns/${id}/send`,
+  get whatsappStatus() { return `${getApiBase()}/whatsapp/status`; },
+  get whatsappSendTest() { return `${getApiBase()}/whatsapp/send-test`; },
 };
 
 export const safeCategory = (cat: any): string => {

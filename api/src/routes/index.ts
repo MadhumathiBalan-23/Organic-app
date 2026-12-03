@@ -18,6 +18,9 @@ import cartRoutes from './cart.routes';
 import customerRoutes from './customer.routes';
 import notificationRoutes from './notification.routes';
 import aiIntentRoutes from './ai-intent.routes';
+import notificationManagementRoutes from '../modules/notifications/notification.routes';
+import campaignRoutes from '../modules/campaigns/campaign.routes';
+import webhookRoutes from '../modules/webhooks/webhook.routes';
 
 const router = Router();
 
@@ -41,5 +44,8 @@ router.use(cartRoutes);
 router.use(customerRoutes);
 router.use(notificationRoutes);
 router.use(aiIntentRoutes);
+router.use(notificationManagementRoutes);
+router.use(campaignRoutes);
+router.use(webhookRoutes);
 
 export default router;

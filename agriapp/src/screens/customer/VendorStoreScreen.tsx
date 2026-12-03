@@ -254,19 +254,41 @@ export const VendorStoreScreen: React.FC<VendorStoreScreenProps> = ({
           </View>
         </View>
 
-        {/* In-Store Search Bar */}
-        <View className="flex-row items-center bg-white rounded-xl px-3.5 py-2 mt-3 shadow-sm">
-          <Search size={18} color="#07843D" />
-          <TextInput
-            className="flex-1 ml-2.5 text-sm text-slate-800"
-            placeholder={`Search crops in ${vendorData?.businessName || 'store'}...`}
-            placeholderTextColor="#94A3B8"
-            value={searchQuery}
-            onChangeText={(t) => {
-              setSearchQuery(t);
-              setDebouncedSearch(t.trim());
+        {/* In-Store Search Bar & Sort */}
+        <View className="flex-row items-center gap-2 mt-3">
+          <View className="flex-1 flex-row items-center bg-white rounded-xl px-3.5 py-2 shadow-sm">
+            <Search size={18} color="#07843D" />
+            <TextInput
+              className="flex-1 ml-2.5 text-sm text-slate-800"
+              placeholder={`Search crops in ${vendorData?.businessName || 'store'}...`}
+              placeholderTextColor="#94A3B8"
+              value={searchQuery}
+              onChangeText={(t) => {
+                setSearchQuery(t);
+                setDebouncedSearch(t.trim());
+              }}
+            />
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              const order = ['recommended', 'priceLowToHigh', 'priceHighToLow', 'highestRated'] as const;
+              const next = order[(order.indexOf(sortBy) + 1) % order.length];
+              setSortBy(next);
             }}
-          />
+            className="bg-white rounded-xl px-3 py-2.5 shadow-sm flex-row items-center gap-1"
+            accessibilityLabel="Sort Products"
+          >
+            <ArrowUpDown size={16} color="#07843D" />
+            <Text className="text-xs font-bold text-[#07843D]">
+              {sortBy === 'priceLowToHigh'
+                ? 'Price ↑'
+                : sortBy === 'priceHighToLow'
+                ? 'Price ↓'
+                : sortBy === 'highestRated'
+                ? 'Rated'
+                : 'Sort'}
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
 

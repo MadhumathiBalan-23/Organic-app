@@ -101,10 +101,40 @@ export const MySubscriptionsScreen: React.FC<MySubscriptionsScreenProps> = ({
       </View>
 
       <ScrollView contentContainerClassName="p-4" showsVerticalScrollIndicator={false}>
-        {subTab === 'Active' &&
-          subscriptions.map((sub: any) => {
+        {(() => {
+          const isHistoryStatus = (s: string) =>
+            ['Cancelled', 'CANCELLED', 'Completed', 'COMPLETED', 'Expired', 'EXPIRED'].includes(s);
+          const filteredSubs = subscriptions.filter((sub: any) =>
+            subTab === 'History' ? isHistoryStatus(sub.status) : !isHistoryStatus(sub.status)
+          );
+
+          if (filteredSubs.length === 0) {
+            return (
+              <View className="items-center py-8 px-4">
+                <Package size={44} color={theme.colors.textMuted} />
+                <Text className="text-slate-800 text-sm font-bold mt-3">
+                  {subTab === 'History' ? 'No past subscriptions' : 'No active recurring deliveries'}
+                </Text>
+                <Text className="text-slate-500 text-xs text-center mt-1 max-w-[260px]">
+                  Set up automated morning deliveries of fresh milk, veggies, and daily organic staples.
+                </Text>
+                <SubscriptionButton
+                  title="Explore Plans & Subscribe"
+                  icon={<Sprout size={16} color="#FFFFFF" />}
+                  variant="primary"
+                  size="large"
+                  onPress={onExplorePlans}
+                  className="mt-5 min-w-[240px]"
+                  badge="SAVE 10%"
+                />
+              </View>
+            );
+          }
+
+          return filteredSubs.map((sub: any) => {
             const today = new Date().toISOString().split('T')[0];
             const skippedToday = (sub.skippedDates || []).includes(today);
+            const isPast = isHistoryStatus(sub.status);
 
             return (
               <View
@@ -132,12 +162,20 @@ export const MySubscriptionsScreen: React.FC<MySubscriptionsScreenProps> = ({
                   </View>
                   <View
                     className={`px-2.5 py-1 rounded-full ${
-                      sub.status === 'Active' ? 'bg-emerald-100' : 'bg-amber-100'
+                      sub.status === 'Active'
+                        ? 'bg-emerald-100'
+                        : isPast
+                        ? 'bg-slate-100'
+                        : 'bg-amber-100'
                     }`}
                   >
                     <Text
                       className={`text-2xs font-bold ${
-                        sub.status === 'Active' ? 'text-emerald-800' : 'text-amber-800'
+                        sub.status === 'Active'
+                          ? 'text-emerald-800'
+                          : isPast
+                          ? 'text-slate-600'
+                          : 'text-amber-800'
                       }`}
                     >
                       {sub.status}
@@ -145,55 +183,39 @@ export const MySubscriptionsScreen: React.FC<MySubscriptionsScreenProps> = ({
                   </View>
                 </View>
 
-                <View className="h-px bg-slate-100 my-3" />
+                {!isPast && (
+                  <>
+                    <View className="h-px bg-slate-100 my-3" />
 
-                <View className="flex-row gap-2">
-                  <SubscriptionButton
-                    title={skippedToday ? 'Resume' : 'Skip Today'}
-                    size="small"
-                    variant={skippedToday ? 'primary' : 'outline'}
-                    onPress={() => handleSkip(sub.id)}
-                    className="flex-1"
-                  />
-                  <SubscriptionButton
-                    title={sub.status === 'Paused' ? 'Resume' : 'Pause'}
-                    size="small"
-                    variant={sub.status === 'Paused' ? 'primary' : 'secondary'}
-                    onPress={() => handlePause(sub.id)}
-                    className="flex-1"
-                  />
-                  <SubscriptionButton
-                    title="Cancel"
-                    size="small"
-                    variant="danger"
-                    onPress={() => handleCancel(sub.id)}
-                    className="flex-[0.8]"
-                  />
-                </View>
+                    <View className="flex-row gap-2">
+                      <SubscriptionButton
+                        title={skippedToday ? 'Resume' : 'Skip Today'}
+                        size="small"
+                        variant={skippedToday ? 'primary' : 'outline'}
+                        onPress={() => handleSkip(sub.id)}
+                        className="flex-1"
+                      />
+                      <SubscriptionButton
+                        title={sub.status === 'Paused' ? 'Resume' : 'Pause'}
+                        size="small"
+                        variant={sub.status === 'Paused' ? 'primary' : 'secondary'}
+                        onPress={() => handlePause(sub.id)}
+                        className="flex-1"
+                      />
+                      <SubscriptionButton
+                        title="Cancel"
+                        size="small"
+                        variant="danger"
+                        onPress={() => handleCancel(sub.id)}
+                        className="flex-[0.8]"
+                      />
+                    </View>
+                  </>
+                )}
               </View>
             );
-          })}
-
-        {(subTab === 'History' || subscriptions.length === 0) && (
-          <View className="items-center py-8 px-4">
-            <Package size={44} color={theme.colors.textMuted} />
-            <Text className="text-slate-800 text-sm font-bold mt-3">
-              {subTab === 'History' ? 'No past subscriptions' : 'No active recurring deliveries'}
-            </Text>
-            <Text className="text-slate-500 text-xs text-center mt-1 max-w-[260px]">
-              Set up automated morning deliveries of fresh milk, veggies, and daily organic staples.
-            </Text>
-            <SubscriptionButton
-              title="Explore Plans & Subscribe"
-              icon={<Sprout size={16} color="#FFFFFF" />}
-              variant="primary"
-              size="large"
-              onPress={onExplorePlans}
-              className="mt-5 min-w-[240px]"
-              badge="SAVE 10%"
-            />
-          </View>
-        )}
+          });
+        })()}
       </ScrollView>
     </View>
   );

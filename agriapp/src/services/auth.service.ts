@@ -277,7 +277,9 @@ export const authService = {
 
   saveUserProfile: async (data: UserProfile): Promise<{ success: boolean; user?: any }> => {
     try {
-      const res = await axios.post(`${API_ENDPOINTS.users}/update`, data, {
+      const cleanPhone = (data.phoneNumber || '').replace(/[^0-9]/g, '');
+      const url = cleanPhone ? API_ENDPOINTS.userProfile(cleanPhone) : `${API_ENDPOINTS.users}/update`;
+      const res = await axios.put(url, data, {
         headers: { 'Content-Type': 'application/json' },
         timeout: 12000,
       });

@@ -1,6 +1,8 @@
 import cron from 'node-cron';
 import { prisma } from '../config/db';
 import { VoiceAlertService } from '../services/voice-alert.service';
+import { NotificationService } from '../modules/notifications/notification.service';
+import { DeliveryNotificationService } from '../modules/delivery/delivery.notification';
 
 /**
  * Mode 2: Fully Autonomous Delay Detection & SLA Breach Watcher Engine
@@ -101,6 +103,17 @@ export class AutoDelayWatcherCron {
               userId: customer?.id
             });
 
+            // Trigger Twilio WhatsApp Real-Time Delivery Delay Notification
+            await NotificationService.publishEvent({
+              eventType: 'DELIVERY_DELAYED',
+              customerId: customer?.id,
+              customerPhone: phone,
+              customerName: name,
+              orderNumber: `SUB-${schedule.subscriptionId.slice(-6)}`,
+              newDeliveryTime: revisedTime,
+              idempotencyKey: `SUB_DELAY_${schedule.id}_${todayStr}`
+            });
+
             // Mark schedule to avoid duplicate calls on subsequent cron ticks
             await prisma.subscriptionDeliverySchedule.update({
               where: { id: schedule.id },
@@ -109,6 +122,9 @@ export class AutoDelayWatcherCron {
           }
         }
       }
+
+      // 2. Scan regular order deliveries for delay breaches
+      await DeliveryNotificationService.scanAndDetectDelays();
     } catch (err: any) {
       console.error('[Auto-Watcher Error]: Failed during SLA breach check:', err.message);
     } finally {
@@ -138,7 +154,27 @@ export class AutoDelayWatcherCron {
       });
 
       console.log(`[Night-Confirmation]: Found ${tomorrowSchedules.length} milk deliveries scheduled for tomorrow (${tomorrowStr}).`);
-      // Sends multi-channel alerts / triggers interactive WhatsApp button
+      
+      // Dispatch SUBSCRIPTION_REMINDER WhatsApp notifications
+      for (const sched of tomorrowSchedules) {
+        const cust = sched.subscription?.user;
+        const phone = cust?.phoneNumber || sched.subscription?.customerPhone;
+        const name = cust?.fullName || sched.subscription?.customerName || 'Customer';
+        const productName = sched.subscription?.product?.name || 'Organic Fresh Milk';
+        const time = sched.deliveryTime || sched.subscription?.deliveryTime || '06:30 AM';
+
+        if (phone) {
+          await NotificationService.publishEvent({
+            eventType: 'SUBSCRIPTION_REMINDER',
+            customerId: cust?.id,
+            customerPhone: phone,
+            customerName: name,
+            productName,
+            deliveryTime: time,
+            idempotencyKey: `SUB_REMIND_${sched.id}_${tomorrowStr}`
+          });
+        }
+      }
     } catch (err: any) {
       console.error('[Night-Confirmation Error]:', err.message);
     }

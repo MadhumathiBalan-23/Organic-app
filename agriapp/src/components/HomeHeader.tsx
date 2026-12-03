@@ -16,6 +16,7 @@ import {
   X,
   ShoppingCart,
   Mic,
+  Menu,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,6 +25,7 @@ export interface HomeHeaderProps {
   onChangeLocation?: () => void;
   onOpenPlans?: () => void;
   onOpenCart?: () => void;
+  onOpenMenu?: () => void;
   cartCount?: number;
   searchQuery?: string;
   onSearchChange?: (text: string) => void;
@@ -99,6 +101,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   onChangeLocation,
   onOpenPlans,
   onOpenCart,
+  onOpenMenu,
   cartCount = 0,
   searchQuery = '',
   onSearchChange,
@@ -244,8 +247,18 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         </Svg>
       </View>
 
-      {/* Top Row: Location on Left, Subscription ($) & Cart on Right */}
+      {/* Top Row: Menu + Location on Left, Subscription ($) & Cart on Right */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
+        {Boolean(onOpenMenu) && (
+          <TouchableOpacity
+            onPress={onOpenMenu}
+            activeOpacity={0.8}
+            accessibilityLabel="Open Menu"
+            className="w-9 h-9 rounded-full bg-white/20 items-center justify-center mr-2 shrink-0"
+          >
+            <Menu size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        )}
         {/* Left: GPS Location Pin + Delivery Area (Smoothly collapses on scroll) */}
         <Animated.View 
           style={{

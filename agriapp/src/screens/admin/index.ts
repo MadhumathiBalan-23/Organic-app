@@ -8,5 +8,6 @@ export * from './AdminBrandsScreen';
 export * from './AdminCustomersScreen';
 export * from './AdminOrdersScreen';
 export * from './AdminLogsScreen';
+export * from './AdminNotificationsScreen';
 export * from './AdminPortalScreen';
 export { AdminPortalScreen as default } from './AdminPortalScreen';

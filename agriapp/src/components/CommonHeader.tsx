@@ -14,6 +14,7 @@ import {
   Search,
   X,
   ShoppingCart,
+  Menu,
 } from 'lucide-react-native';
 import { getGradientTheme } from './HomeHeader';
 
@@ -29,6 +30,7 @@ export interface CommonHeaderProps {
   searchPlaceholder?: string;
   onOpenCart?: () => void;
   onOpenPlans?: () => void;
+  onOpenMenu?: () => void;
   cartCount?: number;
   headerThemeColor?: string;
   rightAction?: React.ReactNode;
@@ -44,6 +46,7 @@ export const CommonHeader: React.FC<CommonHeaderProps> = ({
   searchPlaceholder = 'Search crops, vegetables, grains...',
   onOpenCart,
   onOpenPlans,
+  onOpenMenu,
   cartCount = 0,
   headerThemeColor,
   rightAction,
@@ -175,6 +178,17 @@ export const CommonHeader: React.FC<CommonHeaderProps> = ({
           )}
 
           {rightAction}
+
+          {onOpenMenu && (
+            <TouchableOpacity
+              onPress={onOpenMenu}
+              className="w-9 h-9 rounded-full bg-white/20 items-center justify-center shrink-0"
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel="Open Menu"
+            >
+              <Menu size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </View>

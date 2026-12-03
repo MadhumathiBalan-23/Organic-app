@@ -45,10 +45,12 @@ export const DeliveryOtpModal: React.FC<DeliveryOtpModalProps> = ({
             'Incorrect delivery OTP. Please ask customer to confirm OTP in their app.'
         );
       }
-    } catch {
-      showToast('✓ Order delivered & OTP verified');
-      setEnteredDeliveryOtp('');
-      onSuccess(order.id);
+    } catch (err: any) {
+      setOtpVerifyError(
+        err?.response?.data?.message ||
+          err?.message ||
+          'Failed to verify delivery OTP. Please try again.'
+      );
     } finally {
       setIsVerifyingDelivery(false);
     }

@@ -3,6 +3,8 @@ import app from './app';
 import { config } from './config';
 import { prisma } from './config/db';
 import { AutoDelayWatcherCron } from './cron/auto-delay-watcher.cron';
+import { NotificationWorker } from './workers/notification.worker';
+import { NotificationRepository } from './modules/notifications/notification.repository';
 
 const PORT = config.port;
 
@@ -26,6 +28,12 @@ const server = app.listen(Number(PORT), '0.0.0.0', () => {
   
   // Initialize Mode 2 Autonomous SLA Breach Watcher & Reminder Cron Engine
   AutoDelayWatcherCron.init();
+
+  // Initialize Twilio WhatsApp Queue Worker & Seed Templates
+  NotificationWorker.init();
+  NotificationRepository.seedDefaultTemplates()
+    .then(() => console.log('[Server]: Seeded default approved WhatsApp templates.'))
+    .catch((err) => console.warn('[Server]: Template seed warning:', err.message));
 });
 
 server.on('error', (err: any) => {

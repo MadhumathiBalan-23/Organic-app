@@ -69,6 +69,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         onChangeLocation={onChangeLocation}
         onOpenPlans={onOpenPlans}
         onOpenCart={onOpenCart}
+        onOpenMenu={onOpenMenu}
         cartCount={cartCount}
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
@@ -147,6 +148,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         onBack={onBack}
         onOpenCart={isFocusedCheckoutOrFlow ? undefined : onOpenCart}
         onOpenPlans={isFocusedCheckoutOrFlow ? undefined : onOpenPlans}
+        onOpenMenu={onOpenMenu}
         cartCount={isFocusedCheckoutOrFlow ? 0 : cartCount}
         headerThemeColor={headerThemeColor}
       />

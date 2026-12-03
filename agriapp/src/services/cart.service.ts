@@ -1,4 +1,3 @@
-// Cart API Service for Database Persistence
 import { API_ENDPOINTS, extractDataList } from './api.client';
 import axios from 'axios';
 import { Product } from '../constants/mockData';

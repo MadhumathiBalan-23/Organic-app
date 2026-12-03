@@ -212,7 +212,7 @@ export const AdminOrdersScreen: React.FC = () => {
   const updateStatus = async (id: string, newStatus: AdminOrderRecord['status']) => {
     setUpdatingId(id);
     try {
-      await fetch(`${API_ENDPOINTS.orders}/${id}`, {
+      const res = await fetch(`${API_ENDPOINTS.orders}/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -220,6 +220,9 @@ export const AdminOrdersScreen: React.FC = () => {
           deliveryStatus: newStatus.toUpperCase(),
         }),
       });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
 
       setOrders((prev) =>
         prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o))

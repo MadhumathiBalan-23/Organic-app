@@ -54,33 +54,32 @@ export const AdminBrandsScreen: React.FC = () => {
       Alert.alert('Error', 'Brand name is required.');
       return;
     }
-    if (editId) {
-      try {
-        await fetch(`${API_ENDPOINTS.brands}/${editId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: form.name,
-            origin: form.origin,
-            rating: parseFloat(form.rating),
-          }),
-        });
-      } catch (e) {}
-    } else {
-      try {
-        await fetch(API_ENDPOINTS.brands, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: form.name,
-            origin: form.origin,
-            rating: parseFloat(form.rating),
-          }),
-        });
-      } catch (e) {}
+    try {
+      const res = editId
+        ? await fetch(`${API_ENDPOINTS.brands}/${editId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: form.name,
+              origin: form.origin,
+              rating: parseFloat(form.rating),
+            }),
+          })
+        : await fetch(API_ENDPOINTS.brands, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: form.name,
+              origin: form.origin,
+              rating: parseFloat(form.rating),
+            }),
+          });
+      if (!res.ok) throw new Error('Failed to save brand');
+      setModal(null);
+      loadBrands();
+    } catch {
+      Alert.alert('Error', 'Failed to save brand.');
     }
-    setModal(null);
-    loadBrands();
   };
 
   const handleDelete = (id: string) => {
@@ -91,9 +90,12 @@ export const AdminBrandsScreen: React.FC = () => {
         style: 'destructive',
         onPress: async () => {
           try {
-            await fetch(`${API_ENDPOINTS.brands}/${id}`, { method: 'DELETE' });
-          } catch (e) {}
-          loadBrands();
+            const res = await fetch(`${API_ENDPOINTS.brands}/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error('Failed to delete brand');
+            loadBrands();
+          } catch {
+            Alert.alert('Error', 'Failed to delete brand.');
+          }
         },
       },
     ]);
